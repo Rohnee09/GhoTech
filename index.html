@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>GhoTech — Games & Tecnologia</title>
+  <meta name="description" content="Site futurista para gamers: notícias, reviews, trailers e hubs de tecnologias." />
+  <link rel="icon" href="data:;base64,iVBORw0KGgo=" />
+  <style>
+    /* ---------- Reset & fonts ---------- */
+    :root{
+      --bg-1: #03040a;
+      --bg-2: #081126;
+      --glass: rgba(255,255,255,0.04);
+      --accent: #7b61ff;
+      --accent-2: #00ffd1;
+      --muted: #9aa7c7;
+      --glass-2: rgba(255,255,255,0.03);
+      --card-radius: 14px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: radial-gradient(1200px 600px at 10% 20%, rgba(123,97,255,0.06), transparent),
+                  linear-gradient(180deg, var(--bg-1), var(--bg-2));
+      color:#e6eef9; -webkit-font-smoothing:antialiased; overflow-y:auto;
+    }
+
+    /* ---------- Canvas background ---------- */
+    #bgCanvas{position:fixed;inset:0;z-index:0;opacity:0.5;pointer-events:none}
+
+    /* ---------- Shell ---------- */
+    .wrap{position:relative;z-index:2;max-width:1200px;margin:40px auto;padding:28px}
+
+    header{display:flex;align-items:center;gap:18px;margin-bottom:20px}
+    .logo{display:flex;align-items:center;gap:12px}
+    .logo .badge{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#00b4ff);display:grid;place-items:center;box-shadow:0 6px 30px rgba(123,97,255,0.14), inset 0 -6px 18px rgba(255,255,255,0.04)}
+    .logo h1{font-size:20px;margin:0;letter-spacing:0.6px}
+    .logo p{margin:0;font-size:12px;color:var(--muted)}
+
+    nav{margin-left:auto;display:flex;gap:10px;align-items:center}
+    .btn{background:var(--glass);padding:10px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);cursor:pointer;font-weight:600}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06)}
+
+    .hero{display:grid;grid-template-columns:1fr 360px;gap:22px;align-items:start;margin-bottom:26px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:var(--card-radius);padding:18px;border:1px solid var(--glass-2);box-shadow:0 10px 30px rgba(7,10,20,0.5)}
+
+    .hero-main h2{font-size:28px;margin:0 0 8px}
+    .meta{color:var(--muted);font-size:13px}
+    .hero-main p{color:var(--muted);margin-top:12px;line-height:1.45}
+    .sparkline{display:flex;gap:8px;margin-top:12px}
+    .spark{background:linear-gradient(90deg,var(--accent),var(--accent-2));height:6px;width:50%;border-radius:6px}
+
+    /* ---------- Cards / Grid ---------- */
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:18px}
+    .game-card{padding:14px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);position:relative;overflow:hidden;border:1px solid rgba(255,255,255,0.03);cursor:pointer;transition:transform .22s ease, box-shadow .22s ease}
+    .game-card:hover{transform:translateY(-8px);box-shadow:0 20px 40px rgba(0,0,0,0.6)}
+    .thumb{height:140px;border-radius:10px;background-size:cover;background-position:center;margin-bottom:12px;box-shadow:inset 0 -30px 60px rgba(0,0,0,0.25)}
+    .g-title{font-weight:700;margin:0 0 6px}
+    .g-desc{font-size:13px;color:var(--muted);margin:0}
+    .tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .tag{font-size:12px;padding:6px 8px;border-radius:999px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.03)}
+
+    /* ---------- Sidebar ---------- */
+    .sidebar .search{display:flex;gap:8px;margin-bottom:14px}
+    .search input{flex:1;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+
+    .trending{display:flex;flex-direction:column;gap:10px}
+    .trend{display:flex;gap:10px;align-items:center}
+    .trend .dot{width:10px;height:10px;border-radius:50%;background:var(--accent)}
+
+    /* ---------- Footer / small ---------- */
+    footer{margin-top:28px;color:var(--muted);font-size:13px;text-align:center}
+
+    /* ---------- Modal ---------- */
+    .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:linear-gradient(0deg, rgba(0,0,0,0.55), rgba(0,0,0,0.55));z-index:40}
+    .modal.open{display:flex}
+    .modal .panel{width:min(880px,95%);border-radius:14px;padding:20px;background:linear-gradient(180deg, rgba(9,12,22,0.95), rgba(5,8,18,0.95));border:1px solid rgba(255,255,255,0.03)}
+
+    /* ---------- Responsive ---------- */
+    @media (max-width:1000px){
+      .hero{grid-template-columns:1fr 300px}
+      .grid{grid-template-columns:repeat(2,1fr)}
+    }
+    @media (max-width:700px){
+      .wrap{padding:18px}
+      .hero{grid-template-columns:1fr}
+      .grid{grid-template-columns:1fr}
+      nav{display:none}
+    }
+
+    /* ---------- Micro animations ---------- */
+    .neon-text{background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 18px rgba(123,97,255,0.22))}
+
+  </style>
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+  <div class="wrap">
+    <header>
+      <div class="logo">
+        <div class="badge">⚡</div>
+        <div>
+          <h1>GhoTech</h1>
+          <p>Games · Hardware · Futuro</p>
+        </div>
+      </div>
+
+      <nav>
+        <button class="btn ghost" id="themeToggle">Tema</button>
+        <button class="btn">Entrar</button>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="card hero-main">
+        <h2 class="neon-text">Bem-vindo à Gho Arena</h2>
+        <div class="meta">Notícias quentes do mundo dos jogos, reviews e drops de hardware — pra quem vive o jogo</div>
+        <p>Veja os lançamentos, de jogos, hardwares e tudo q sua mente gamer precisa.
+            <br>
+            Use a barra de busca à direita para filtrar jogos, ou clique em qualquer card para ver detalhes</p>
+
+        <div class="grid" id="gamesGrid">
+          <!-- cards serão injetados por JS -->
+        </div>
+      </div>
+
+      <aside class="card sidebar">
+        <div class="search">
+          <input id="searchInput" placeholder="Procurar jogos, techs, reviews..." />
+          <button class="btn" id="searchBtn">OK</button>
+        </div>
+
+        <div class="trending card" style="padding:12px">
+          <h4 style="margin:0 0 10px">Em alta</h4>
+          <div class="trend"><div class="dot"></div><div> Hogwarts Legacy estará grátis na Epic Games Store do dia 11/12 à 18/12 CORREEEE!</div></div>
+          <div class="trend"><div class="dot"></div><div>Clair Obscure: Expedition 33 leva o GOTY 2025!</div></div>
+          <div class="trend"><div class="dot"></div><div>Críticas sobre o The Game Awards 2025, oque os internautas acharam??
+          </div></div>
+        </div>
+
+        <div style="margin-top:14px">
+          <h4 style="margin:0 0 8px">Filtrar por</h4>
+          <div class="tags">
+            <button class="tag" data-filter="fps">FPS</button>
+            <button class="tag" data-filter="rpg">RPG</button>
+            <button class="tag" data-filter="indie">Indie</button>
+            <button class="tag" data-filter="tech">Hardware</button>
+          </div>
+        </div>
+
+      </aside>
+    </section>
+
+    <footer>
+      © GhoTech — Estilizado e dinâmico. Feito com <span style="color:var(--accent)">neon</span> e café. <br> By Rohnee
+    </footer>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal" id="modal">
+    <div class="panel" id="modalPanel">
+      <!-- conteúdo do modal -->
+    </div>
+  </div>
+
+  <script>
+    // ---------- Sample data ----------
+    const GAMES = [
+      {id:1,title:"Vapor Trail: Reborn",tag:"FPS",desc:"FPS caótico e frenético cheio de cores em VR promete revolucionar.",img:"https://images.unsplash.com/photo-1605902711622-cfb43c44367e?auto=format&fit=crop&w=800&q=60"},
+      {id:2,title:"Neon Harbor",tag:"Indie",desc:"Aventura narrativa com estética synthwave e trilha incrível.",img:"https://images.unsplash.com/photo-1526318472351-c75fcf0701a8?auto=format&fit=crop&w=800&q=60"},
+      {id:3,title:"Titanium Drift",tag:"RPG",desc:"Construção de base e combates táticos em mundo aberto.",img:"https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=800&q=60"},
+      {id:4,title:"Overclocked Dreams",tag:"Tech",desc:"Simulador de montagem e benchmarking de PCs futuristas.",img:"https://www.google.com/url?sa=t&source=web&rct=j&url=https%3A%2F%2Fwww.nuuvem.com%2Fbr-pt%2Fitem%2Fpc-building-simulator-2&ved=0CBUQjRxqFwoTCJiD4MbguJEDFQAAAAAdAAAAABAI&opi=89978449"},
+      {id:5,title:"Quantum Runners",tag:"FPS",desc:"Corridas combativas em gravidade variável.",img:"https://images.unsplash.com/photo-1509205282947-7be94b3c5a34?auto=format&fit=crop&w=800&q=60"},
+      {id:6,title:"Arcane Code",tag:"RPG",desc:"Hacking, escolhas morais e exploração urbana cyberpunk.",img:"https://images.unsplash.com/photo-1558980664-10b4e744f6f9?auto=format&fit=crop&w=800&q=60"}
+    ];
+
+    // ---------- Rendering ----------
+    const grid = document.getElementById('gamesGrid');
+    const modal = document.getElementById('modal');
+    const modalPanel = document.getElementById('modalPanel');
+
+    function renderGames(list){
+      grid.innerHTML = '';
+      list.forEach(g=>{
+        const el = document.createElement('article');
+        el.className = 'game-card card';
+        el.innerHTML = `
+          <div class="thumb" style="background-image:url('${g.img}')"></div>
+          <h3 class="g-title">${g.title}</h3>
+          <p class="g-desc">${g.desc}</p>
+          <div class="tags"><span class="tag">${g.tag}</span></div>
+        `;
+        el.onclick = ()=>openModal(g);
+        grid.appendChild(el);
+      })
+    }
+
+    function openModal(g){
+      modal.classList.add('open');
+      modalPanel.innerHTML = `
+        <div style="display:flex;gap:18px;align-items:flex-start">
+          <div style="flex:1">
+            <h2 style="margin-top:0">${g.title}</h2>
+            <div class="meta">Categoria: ${g.tag}</div>
+            <p style="margin-top:12px;color:var(--muted)">${g.desc} .</p>
+            <div style="margin-top:14px;display:flex;gap:10px">
+              <button class="btn">Ver Trailer</button>
+              <button class="btn ghost" id="closeModal">Fechar</button>
+            </div>
+          </div>
+          <div style="width:320px;flex-shrink:0">
+            <div style="height:180px;border-radius:10px;background-image:url('${g.img}');background-size:cover;background-position:center"></div>
+          </div>
+        </div>
+      `;
+      document.getElementById('closeModal').onclick = ()=> modal.classList.remove('open');
+    }
+
+    // ---------- Search & filters ----------
+    document.getElementById('searchBtn').onclick = ()=> applyFilters();
+    document.getElementById('searchInput').addEventListener('keypress', e=>{ if(e.key==='Enter') applyFilters() });
+
+    document.querySelectorAll('.tag[data-filter]').forEach(t=>{
+      t.addEventListener('click', ()=>{
+        const f = t.dataset.filter.toLowerCase();
+        renderGames(GAMES.filter(g=>g.tag.toLowerCase().includes(f)));
+      })
+    })
+
+    function applyFilters(){
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      if(!q) return renderGames(GAMES);
+      renderGames(GAMES.filter(g=> (g.title+g.desc+g.tag).toLowerCase().includes(q)));
+    }
+
+    // ---------- Theme toggle (simple demo) ----------
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.addEventListener('click', ()=>{
+      document.body.animate([{filter:'hue-rotate(0deg)'},{filter:'hue-rotate(160deg)'}],{duration:600,fill:'forwards'});
+      // quick swap: invert accent colors
+      document.documentElement.style.setProperty('--accent', getComputedStyle(document.documentElement).getPropertyValue('--accent-2') || '#00ffd1');
+    });
+
+    // initial render
+    renderGames(GAMES);
+
+    // ---------- Background canvas (subtle particles) ----------
+    const canvas = document.getElementById('bgCanvas');
+    const ctx = canvas.getContext('2d');
+    let W,H; function resize(){W=canvas.width=innerWidth;H=canvas.height=innerHeight}
+    addEventListener('resize', resize); resize();
+
+    const particles = [];
+    for(let i=0;i<80;i++){particles.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-0.5)*0.3,vy:(Math.random()-0.5)*0.3,r:1+Math.random()*2,alpha:0.05+Math.random()*0.15})}
+
+    function step(){
+      ctx.clearRect(0,0,W,H);
+      // subtle gradient overlay
+      const g = ctx.createLinearGradient(0,0,W,H);
+      g.addColorStop(0,'rgba(11,8,20,0.12)');g.addColorStop(1,'rgba(2,10,30,0.12)');
+      ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+
+      particles.forEach(p=>{
+        p.x += p.vx; p.y += p.vy;
+        if(p.x<0) p.x=W; if(p.x>W) p.x=0; if(p.y<0) p.y=H; if(p.y>H) p.y=0;
+        ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fillStyle = 'rgba(123,97,255,'+p.alpha+')'; ctx.fill();
+      });
+
+      requestAnimationFrame(step);
+    }
+    step();
+
+    // close modal by clicking outside
+    modal.addEventListener('click', (e)=>{ if(e.target===modal) modal.classList.remove('open') });
+
+  </script>
+</body>
+</html>
